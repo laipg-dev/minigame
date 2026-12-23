@@ -8,7 +8,7 @@ type FrameId = 'none' | 'korean' | 'retro' | 'magazine' | 'y2k' | 'postcard';
 
 const FRAMES: { id: FrameId; name: string; description: string }[] = [
   { id: 'none', name: 'Không khung', description: 'Ảnh gốc, không viền' },
-  { id: 'korean', name: 'Korean 4-cut', description: 'Dải ảnh đen trắng 4 ô' },
+  { id: 'korean', name: 'Korean Minimal', description: 'Khung một ảnh đen trắng' },
   { id: 'retro', name: 'Retro Film', description: 'Viền phim màu hoài cổ' },
   { id: 'magazine', name: 'Magazine', description: 'Bìa tạp chí thời trang' },
   { id: 'y2k', name: 'Y2K Neon', description: 'Ánh kim và sắc neon' },
@@ -61,14 +61,11 @@ function encodeJpeg(canvas: HTMLCanvasElement, quality: number) {
 async function composePhoto(frame: FrameId, sources: string[]) {
   if (!sources.length) throw new Error('Chưa có ảnh để ghép.');
   if (frame === 'none') return sources[0];
-  if (frame === 'korean' && sources.length !== 4) {
-    throw new Error('Khung Korean 4-cut cần đủ bốn ảnh.');
-  }
 
-  const images = await Promise.all(sources.map(loadPhoto));
-  const scale = Math.min(1, 900 / images[0].naturalWidth, 700 / images[0].naturalHeight);
-  const photoWidth = Math.max(1, Math.round(images[0].naturalWidth * scale));
-  const photoHeight = Math.max(1, Math.round(images[0].naturalHeight * scale));
+  const image = await loadPhoto(sources[0]);
+  const scale = Math.min(1, 900 / image.naturalWidth, 700 / image.naturalHeight);
+  const photoWidth = Math.max(1, Math.round(image.naturalWidth * scale));
+  const photoHeight = Math.max(1, Math.round(image.naturalHeight * scale));
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Không thể tạo ảnh khung. Vui lòng thử lại.');
@@ -76,10 +73,9 @@ async function composePhoto(frame: FrameId, sources: string[]) {
   if (frame === 'korean') {
     const padding = 28;
     const header = 82;
-    const gap = 18;
     const footer = 100;
     canvas.width = photoWidth + padding * 2;
-    canvas.height = header + photoHeight * 4 + gap * 3 + footer + padding;
+    canvas.height = header + photoHeight + footer + padding;
     context.fillStyle = '#fff';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.strokeStyle = '#171717';
@@ -91,17 +87,13 @@ async function composePhoto(frame: FrameId, sources: string[]) {
     context.fillText('LITTLE MOMENTS', canvas.width / 2, 42);
     context.fillStyle = '#686868';
     context.font = '11px Arial, sans-serif';
-    context.fillText('PHOTO BOOTH  ·  4 CUTS', canvas.width / 2, 62);
-
-    images.forEach((image, index) => {
-      const y = header + index * (photoHeight + gap);
-      context.fillStyle = '#ededed';
-      context.fillRect(padding, y, photoWidth, photoHeight);
-      drawContain(context, image, padding, y, photoWidth, photoHeight);
-      context.strokeStyle = '#222';
-      context.lineWidth = 2;
-      context.strokeRect(padding, y, photoWidth, photoHeight);
-    });
+    context.fillText('PHOTO BOOTH  ·  SEOUL', canvas.width / 2, 62);
+    context.fillStyle = '#ededed';
+    context.fillRect(padding, header, photoWidth, photoHeight);
+    drawContain(context, image, padding, header, photoWidth, photoHeight);
+    context.strokeStyle = '#222';
+    context.lineWidth = 2;
+    context.strokeRect(padding, header, photoWidth, photoHeight);
 
     context.fillStyle = '#161616';
     context.font = '700 13px Arial, sans-serif';
@@ -119,7 +111,7 @@ async function composePhoto(frame: FrameId, sources: string[]) {
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.fillStyle = '#f1dfbc';
     context.fillRect(side, top, photoWidth, photoHeight);
-    drawContain(context, images[0], side, top, photoWidth, photoHeight);
+    drawContain(context, image, side, top, photoWidth, photoHeight);
     context.strokeStyle = '#74492f';
     context.lineWidth = 3;
     context.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
@@ -152,7 +144,7 @@ async function composePhoto(frame: FrameId, sources: string[]) {
     context.fillStyle = '#f5eddf';
     context.font = '12px Arial, sans-serif';
     context.fillText('ISSUE NO. 01     •     YOUR COVER STORY', side, 125);
-    drawContain(context, images[0], side, top, photoWidth, photoHeight);
+    drawContain(context, image, side, top, photoWidth, photoHeight);
     context.fillStyle = '#f5eddf';
     context.font = '700 18px Georgia, serif';
     context.fillText('MADE OF MEMORIES', side, canvas.height - 78);
@@ -176,7 +168,7 @@ async function composePhoto(frame: FrameId, sources: string[]) {
     context.fillRect(10, 10, canvas.width - 20, canvas.height - 20);
     context.fillStyle = '#1a1632';
     context.fillRect(18, 18, canvas.width - 36, canvas.height - 36);
-    drawContain(context, images[0], side, top, photoWidth, photoHeight);
+    drawContain(context, image, side, top, photoWidth, photoHeight);
     context.textAlign = 'center';
     context.fillStyle = '#f7f4ff';
     context.font = '800 20px Arial, sans-serif';
@@ -214,7 +206,7 @@ async function composePhoto(frame: FrameId, sources: string[]) {
     context.stroke();
     context.fillStyle = '#f6eddb';
     context.fillRect(side - 8, top - 8, photoWidth + 16, photoHeight + 16);
-    drawContain(context, images[0], side, top, photoWidth, photoHeight);
+    drawContain(context, image, side, top, photoWidth, photoHeight);
     context.strokeStyle = '#aa8760';
     context.setLineDash([3, 7]);
     context.beginPath();
@@ -236,7 +228,7 @@ async function composePhoto(frame: FrameId, sources: string[]) {
 
 function FrameSample({ frame }: { frame: FrameId }) {
   if (frame === 'korean') {
-    return <div className="sample-korean">{[0, 1, 2, 3].map(item => <i key={item} />)}</div>;
+    return <div className="sample-korean"><i /></div>;
   }
   if (frame === 'retro') {
     return <div className="sample-retro"><i /><b /><i /></div>;
@@ -278,8 +270,11 @@ function FrameGallery({
   </div>;
 }
 
-function LiveFrame({ frame, video }: { frame: Exclude<FrameId, 'korean'>; video: ReactNode }) {
+function LiveFrame({ frame, video }: { frame: FrameId; video: ReactNode }) {
   if (frame === 'none') return <div className="live-frame live-none">{video}</div>;
+  if (frame === 'korean') {
+    return <div className="live-frame live-korean"><b>LITTLE MOMENTS</b><small>SEOUL · PHOTO BOOTH</small>{video}<i>MAKE IT A MOMENT</i></div>;
+  }
   if (frame === 'retro') {
     return <div className="live-frame live-retro"><b>ANALOG MEMORIES</b>{video}<i>keep this moment</i></div>;
   }
@@ -297,7 +292,6 @@ export default function Camera({ session }: { session: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream>();
   const [frame, setFrame] = useState<FrameId>('korean');
-  const [captures, setCaptures] = useState<string[]>([]);
   const [photo, setPhoto] = useState('');
   const [busy, setBusy] = useState(false);
   const [composing, setComposing] = useState(false);
@@ -305,7 +299,7 @@ export default function Camera({ session }: { session: string }) {
 
   useEffect(() => {
     if (video.current && stream) video.current.srcObject = stream;
-  }, [stream, frame, captures]);
+  }, [stream, frame]);
 
   useEffect(() => () => stream?.getTracks().forEach(track => track.stop()), [stream]);
 
@@ -346,21 +340,6 @@ export default function Camera({ session }: { session: string }) {
     }
     setErr('');
 
-    if (frame === 'korean') {
-      const nextCaptures = [...captures, snapshot];
-      setCaptures(nextCaptures);
-      if (nextCaptures.length < 4) return;
-      setComposing(true);
-      try {
-        setPhoto(await composePhoto(frame, nextCaptures));
-      } catch (error) {
-        setErr(error instanceof Error ? error.message : 'Không thể ghép ảnh. Vui lòng thử lại.');
-      } finally {
-        setComposing(false);
-      }
-      return;
-    }
-
     setComposing(true);
     try {
       setPhoto(await composePhoto(frame, [snapshot]));
@@ -373,13 +352,11 @@ export default function Camera({ session }: { session: string }) {
 
   function chooseFrame(nextFrame: FrameId) {
     setFrame(nextFrame);
-    setCaptures([]);
     setPhoto('');
     setErr('');
   }
 
   function retake() {
-    setCaptures([]);
     setPhoto('');
     setErr('');
   }
@@ -404,7 +381,6 @@ export default function Camera({ session }: { session: string }) {
 
   const selectedFrame = FRAMES.find(item => item.id === frame)!;
   const videoElement = <video className="booth-video" ref={video} autoPlay playsInline muted aria-label="Xem trước camera"/>;
-  const activeCapture = captures.length;
 
   return <div className="photobooth">
     <div className="booth-heading">
@@ -420,9 +396,7 @@ export default function Camera({ session }: { session: string }) {
       <div>
         <span className="preview-label">KHUNG ĐANG CHỌN</span>
         <strong>{selectedFrame.name}</strong>
-        <p>{frame === 'korean'
-          ? 'Chụp lần lượt 4 tư thế để tạo thành một dải photobooth 4 ô.'
-          : `${selectedFrame.description}. Bạn có thể đổi khung trước khi chụp.`}</p>
+        <p>{selectedFrame.description}. Bạn có thể đổi khung trước khi chụp.</p>
       </div>
     </div>}
 
@@ -431,28 +405,15 @@ export default function Camera({ session }: { session: string }) {
     </button>}
 
     {stream && !photo && <div className="live-preview-wrap">
-      {frame === 'korean' ? <div className="korean-live" aria-label={`Dải ảnh ${activeCapture} trên 4`}>
-        <div className="korean-live-heading">LITTLE MOMENTS <small>PHOTO BOOTH · 4 CUTS</small></div>
-        {[0, 1, 2, 3].map(index => <div className="korean-live-slot" key={index}>
-          {captures[index]
-            ? <img src={captures[index]} alt={`Ảnh ${index + 1} trong dải 4-cut`}/>
-            : index === activeCapture
-              ? videoElement
-              : <span>{String(index + 1).padStart(2, '0')}</span>}
-        </div>)}
-        <div className="korean-live-footer">A DAY TO REMEMBER</div>
-      </div> : <LiveFrame frame={frame} video={videoElement}/>}
+      <LiveFrame frame={frame} video={videoElement}/>
 
       <div className="capture-progress" aria-live="polite">
-        {frame === 'korean' ? `Ảnh ${Math.min(activeCapture + 1, 4)} / 4 · ${activeCapture === 0 ? 'Chọn tư thế đầu tiên' : 'Tiếp tục đổi tư thế'}` : selectedFrame.name}
+        {selectedFrame.name}
       </div>
       <div className="actions booth-actions">
         <button className="btn pink" type="button" onClick={shoot} disabled={composing}>
-          {composing ? 'ĐANG GHÉP ẢNH…' : frame === 'korean' ? `CHỤP ẢNH (${Math.min(activeCapture + 1, 4)}/4)` : 'CHỤP ẢNH'}
+          {composing ? 'ĐANG GHÉP ẢNH…' : 'CHỤP ẢNH'}
         </button>
-        {activeCapture > 0 && <button className="btn secondary" type="button" onClick={retake} disabled={composing}>
-          Chụp lại từ đầu
-        </button>}
       </div>
     </div>}
 
@@ -469,7 +430,7 @@ export default function Camera({ session }: { session: string }) {
 
     {err && <p className="err" role="alert">{err}</p>}
 
-    <style jsx>{`
+    <style jsx global>{`
       .photobooth { width: 100%; }
       .booth-heading { margin-bottom: 17px; }
       .booth-heading h2 { margin: 3px 0; font-size: 20px; letter-spacing: -.5px; }
@@ -483,8 +444,8 @@ export default function Camera({ session }: { session: string }) {
       .frame-thumb { display: grid; place-items: center; width: 100%; height: 76px; overflow: hidden; border-radius: 8px; }
       .frame-name { margin-top: 3px; font-size: 11px; font-weight: 800; line-height: 1.3; }
       .frame-description { color: #98a6c5; font-size: 9px; line-height: 1.3; }
-      .sample-korean { display: grid; gap: 3px; width: 31px; padding: 5px 4px; background: #fff; box-shadow: 0 2px 8px #0004; }
-      .sample-korean i { height: 13px; background: linear-gradient(145deg,#777,#181818 54%,#c2c2c2); }
+      .sample-korean { display: grid; place-items: center; width: 39px; height: 53px; padding: 4px; background: #fff; border: 2px solid #222; box-shadow: 0 2px 8px #0004; }
+      .sample-korean i { display: block; width: 100%; height: 100%; background: linear-gradient(145deg,#777,#181818 54%,#c2c2c2); }
       .thumb-korean { background: #24252a; }
       .sample-retro { display: grid; grid-template-columns: 4px 1fr 4px; align-items: center; gap: 4px; width: 46px; height: 61px; padding: 7px 3px; background: #c77f48; border: 2px solid #f2d8aa; box-shadow: 0 2px 8px #0004; }
       .sample-retro i { height: 100%; background: repeating-linear-gradient(to bottom,#f1dfbc 0 4px,transparent 4px 9px); }
@@ -534,13 +495,11 @@ export default function Camera({ session }: { session: string }) {
       .live-postcard strong { font: italic 17px Georgia,serif; }
       .live-postcard .live-stamp { position: absolute; z-index: 1; top: 9px; right: 12px; display: grid; place-items: center; width: 34px; height: 42px; border: 1px solid #9c644a; background: #f6eddb; color: #9c644a; }
       .live-postcard i { padding-top: 8px; font: italic 13px Georgia,serif; }
-      .korean-live { width: min(100%,300px); margin: 0 auto; padding: 12px; border: 2px solid #181818; color: #151515; background: #fff; box-shadow: 0 10px 30px #0004; }
-      .korean-live-heading { padding-bottom: 8px; font: 700 12px Arial,sans-serif; letter-spacing: 1px; text-align: center; }
-      .korean-live-heading small { display: block; color: #666; font-size: 8px; letter-spacing: 1.3px; }
-      .korean-live-slot { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; margin-bottom: 7px; overflow: hidden; border: 1px solid #222; background: #eee; color: #777; font: 700 14px Arial,sans-serif; }
-      .korean-live-slot:last-of-type { margin-bottom: 0; }
-      .korean-live-slot :global(img),.korean-live-slot :global(video) { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border: 0; border-radius: 0; background: #eee; object-fit: contain; }
-      .korean-live-footer { padding-top: 6px; font: 700 9px Arial,sans-serif; letter-spacing: 1px; text-align: center; }
+      .live-korean { width: min(100%,440px); padding: 12px; border: 2px solid #181818; color: #151515; background: #fff; box-shadow: 0 10px 30px #0004; text-align: center; }
+      .live-korean b,.live-korean i { display: block; }
+      .live-korean b { font: 700 14px Arial,sans-serif; letter-spacing: 1px; }
+      .live-korean small { display: block; padding: 2px 0 9px; color: #666; font: 9px Arial,sans-serif; letter-spacing: 1.3px; }
+      .live-korean i { padding-top: 8px; font: 700 10px Arial,sans-serif; letter-spacing: 1px; }
       .capture-progress { margin: 10px 0 0; color: #aeb9d5; font-size: 11px; text-align: center; }
       .booth-actions { justify-content: center; }
       .final-preview { width: min(100%,440px); margin: 18px auto 0; }
