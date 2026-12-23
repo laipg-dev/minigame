@@ -31,16 +31,20 @@ create unique index one_open_session_per_user on public.game_sessions(user_id)
 
 create or replace function public.rpc_start_game(p_user uuid, p_game text)
 returns uuid language plpgsql security definer set search_path=public,extensions as $$
-declare v_id uuid; v_budget bigint;
+declare v_id uuid; v_budget bigint; v_claimed boolean;
 begin
   if p_game is null or p_game not in ('spaceship','pots') then raise exception 'Game không hợp lệ'; end if;
   select budget_limit into v_budget from users where id=p_user for update;
   if not found then raise exception 'Tài khoản không hợp lệ'; end if;
-
+  select exists(select 1 from reward_claims where user_id=p_user)
+      or exists(select 1 from game_sessions where user_id=p_user and status='claimed')
+      or exists(select 1 from game_action_logs where user_id=p_user and action_type='REWARD_CLAIMED')
+    into v_claimed;
   select id into v_id from game_sessions where user_id=p_user and status='ready' for update;
   if found then
     update game_sessions set game_type=p_game,status='playing' where id=v_id;
   else
+    if v_claimed then raise exception 'Bạn cần chụp ảnh và xác nhận chơi lại trước khi bắt đầu lượt mới.'; end if;
     if exists(select 1 from game_sessions where user_id=p_user and status in ('playing','won')) then
       raise exception 'Bạn đang có lượt chơi chưa hoàn tất';
     end if;
@@ -115,15 +119,25 @@ end $$;
 drop function if exists public.rpc_reroll(uuid, uuid, text);
 create function public.rpc_reroll(p_user uuid, p_session uuid, p_path text)
 returns uuid language plpgsql security definer set search_path=public as $$
-declare v_budget bigint; v_game text; v_new_session uuid;
+declare v_budget bigint; v_credits integer; v_game text; v_new_session uuid; v_claimed boolean;
 begin
   if p_path is null or btrim(p_path)='' then raise exception 'Đường dẫn ảnh không hợp lệ'; end if;
-  select budget_limit into v_budget from users where id=p_user for update;
+  select budget_limit,replay_credits into v_budget,v_credits from users where id=p_user for update;
   if not found then raise exception 'Tài khoản không hợp lệ'; end if;
   select game_type into v_game from game_sessions
     where id=p_session and user_id=p_user and status in ('won','rerolled') for update;
   if not found then raise exception 'Phiên chơi không hợp lệ hoặc đã kết thúc'; end if;
-
+  if exists(select 1 from ad_photos where session_id=p_session and user_id=p_user)
+    then raise exception 'Phiên chơi này đã được xác nhận chụp ảnh.'; end if;
+  select exists(select 1 from reward_claims where user_id=p_user)
+      or exists(select 1 from game_sessions where user_id=p_user and status='claimed')
+      or exists(select 1 from game_action_logs where user_id=p_user and action_type='REWARD_CLAIMED')
+    into v_claimed;
+  if v_claimed then
+    if v_credits<=0 then raise exception 'Bạn đã hết lượt chơi lại.'; end if;
+    update users set replay_credits=replay_credits-1 where id=p_user and replay_credits>0;
+    if not found then raise exception 'Bạn đã hết lượt chơi lại.'; end if;
+  end if;
   update game_sessions set status='rerolled',reroll_index=reroll_index+1
     where id=p_session and user_id=p_user;
   insert into ad_photos(user_id,session_id,storage_path) values(p_user,p_session,p_path);

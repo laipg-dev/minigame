@@ -1,24 +1,23 @@
 import { redirect } from 'next/navigation';
 import { db, me } from '@/lib/server';
 import { startGame } from '../actions';
+import { hasClaimedReward } from '@/lib/completed-plays';
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ e?: string; ready?: string }> }) {
   const user = await me();
   const { e, ready } = await searchParams;
-  const [sessionResult, completedResult] = await Promise.all([
+  const [sessionResult, claimed] = await Promise.all([
     db().from('game_sessions').select('id,status')
       .eq('user_id', user.id).in('status', ['ready', 'playing', 'won'])
       .order('created_at', { ascending: false }).limit(1).maybeSingle(),
-    db().from('game_sessions').select('id', { count: 'exact', head: true })
-      .eq('user_id', user.id).in('status', ['rerolled', 'claimed']),
+    hasClaimedReward(user.id),
   ]);
   if (sessionResult.error) throw new Error(`Không tải được phiên chơi: ${sessionResult.error.message}`);
-  if (completedResult.error) throw new Error(`Không tải được lịch sử chơi: ${completedResult.error.message}`);
   const session = sessionResult.data;
   if (session?.status === 'playing') redirect(`/game?session=${session.id}`);
   if (session?.status === 'won') redirect(`/reward?session=${session.id}`);
   const canStart = session?.status === 'ready'
-    || (completedResult.count ?? 0) === 0
+    || (!claimed)
     || Number(user.replay_credits ?? 0) > 0;
 
   return <main className="main">

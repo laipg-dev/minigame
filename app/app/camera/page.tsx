@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { db, me } from '@/lib/server';
 import Camera from './Camera';
+import { hasClaimedReward } from '@/lib/completed-plays';
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ session?: string }> }) {
   const user = await me();
@@ -10,7 +11,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     .eq('id', sessionId).eq('user_id', user.id).in('status', ['won', 'rerolled']).maybeSingle();
   if (error) throw new Error(`Không tải được phiên thưởng: ${error.message}`);
   if (!session) redirect('/play');
-  if (Number(user.replay_credits ?? 0) <= 0) {
+  const claimed = await hasClaimedReward(user.id);
+  if (claimed && Number(user.replay_credits ?? 0) <= 0) {
     const message = encodeURIComponent('Bạn đã hết lượt chơi lại.');
     if (session.status === 'won') redirect(`/reward?session=${session.id}&e=${message}`);
     redirect(`/play?e=${message}`);

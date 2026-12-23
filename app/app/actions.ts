@@ -95,9 +95,6 @@ export async function playPotsRound(session: string, choice: number, round: numb
 
 export async function reroll(session: string, image: string): Promise<{ ok: boolean; newSession?: string; message?: string }> {
   const u = await me();
-  if (Number(u.replay_credits ?? 0) <= 0) {
-    return { ok: false, message: 'Bạn đã hết lượt chơi lại.' };
-  }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(session)) {
     return { ok: false, message: 'Phiên chơi không hợp lệ' };
   }

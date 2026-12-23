@@ -13,10 +13,10 @@ type PotsStatus =
   | "won"
   | "lost";
 type ShuffleLanes = { upper: number; center: number; lower: number };
-const SHUFFLE_STEPS = 6;
-const SHUFFLE_LIFT_DURATION = 200;
-const SHUFFLE_MOVE_DURATION = 650;
-const SHUFFLE_PAUSE = 320;
+const SHUFFLE_STEPS = 8;
+const SHUFFLE_LIFT_DURATION = 150;
+const SHUFFLE_MOVE_DURATION = 480;
+const SHUFFLE_PAUSE = 180;
 
 export default function GameBoard({
   session,
@@ -631,7 +631,7 @@ function PotsGame({
         }, liftDuration);
       };
       swap(0);
-    }, 1200);
+    }, 900);
   }
 
   async function chooseCup(cup: number) {
@@ -845,7 +845,7 @@ function PotsGame({
         }
         .pot-stage .pot-art {
           top: 57px;
-          transition: transform 0.18s ease-in-out;
+          transition: transform 0.14s ease-in-out;
           transform-origin: top center;
         }
         .pot-stage .pot-item.is-shuffle-upper .pot-art {

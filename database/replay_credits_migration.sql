@@ -49,14 +49,14 @@ as $$
 declare
   v_id uuid;
   v_budget bigint;
-  v_replay_credits integer;
+  v_claimed boolean;
 begin
   if p_game is null or p_game not in ('spaceship', 'pots') then
     raise exception 'Game không hợp lệ';
   end if;
 
-  select budget_limit, replay_credits
-  into v_budget, v_replay_credits
+  select budget_limit
+  into v_budget
   from public.users
   where id = p_user
   for update;
@@ -79,6 +79,22 @@ begin
     where id = v_id;
 
   else
+    select exists (
+      select 1 from public.reward_claims where user_id = p_user
+    )
+    or exists (
+      select 1 from public.game_sessions where user_id = p_user and status = 'claimed'
+    )
+    or exists (
+      select 1 from public.game_action_logs
+      where user_id = p_user and action_type = 'REWARD_CLAIMED'
+    )
+    into v_claimed;
+
+    if v_claimed then
+      raise exception 'Bạn cần chụp ảnh và xác nhận chơi lại trước khi bắt đầu lượt mới.';
+    end if;
+
     if exists (
       select 1
       from public.game_sessions
@@ -86,26 +102,6 @@ begin
         and status in ('playing', 'won')
     ) then
       raise exception 'Bạn đang có lượt chơi chưa hoàn tất';
-    end if;
-
-    if exists (
-      select 1
-      from public.game_sessions
-      where user_id = p_user
-        and status in ('rerolled', 'claimed')
-    ) then
-      if v_replay_credits <= 0 then
-        raise exception 'Bạn đã hết lượt chơi lại.';
-      end if;
-
-      update public.users
-      set replay_credits = replay_credits - 1
-      where id = p_user
-        and replay_credits > 0;
-
-      if not found then
-        raise exception 'Bạn đã hết lượt chơi lại.';
-      end if;
     end if;
 
     insert into public.game_sessions (
@@ -178,6 +174,7 @@ declare
   v_replay_credits integer;
   v_game text;
   v_new_session uuid;
+  v_claimed boolean;
 begin
   if p_path is null or btrim(p_path) = '' then
     raise exception 'Đường dẫn ảnh không hợp lệ';
@@ -205,17 +202,40 @@ begin
     raise exception 'Phiên chơi không hợp lệ hoặc đã kết thúc';
   end if;
 
-  if v_replay_credits <= 0 then
-    raise exception 'Bạn đã hết lượt chơi lại.';
+  if exists (
+    select 1
+    from public.ad_photos
+    where session_id = p_session
+      and user_id = p_user
+  ) then
+    raise exception 'Phiên chơi này đã được xác nhận chụp ảnh.';
   end if;
 
-  update public.users
-  set replay_credits = replay_credits - 1
-  where id = p_user
-    and replay_credits > 0;
+  select exists (
+    select 1 from public.reward_claims where user_id = p_user
+  )
+  or exists (
+    select 1 from public.game_sessions where user_id = p_user and status = 'claimed'
+  )
+  or exists (
+    select 1 from public.game_action_logs
+    where user_id = p_user and action_type = 'REWARD_CLAIMED'
+  )
+  into v_claimed;
 
-  if not found then
-    raise exception 'Bạn đã hết lượt chơi lại.';
+  if v_claimed then
+    if v_replay_credits <= 0 then
+      raise exception 'Bạn đã hết lượt chơi lại.';
+    end if;
+
+    update public.users
+    set replay_credits = replay_credits - 1
+    where id = p_user
+      and replay_credits > 0;
+
+    if not found then
+      raise exception 'Bạn đã hết lượt chơi lại.';
+    end if;
   end if;
 
   update public.game_sessions

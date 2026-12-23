@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { db, me } from '@/lib/server';
 import { SPECIAL_REWARD_RULES } from '@/lib/config/special-reward';
-import { getCompletedPlays, hasClaimedSpecialReward } from '@/lib/completed-plays';
+import { getCompletedPlays, hasClaimedSpecialReward, hasClaimedReward } from '@/lib/completed-plays';
 import RewardBox from './RewardBox';
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ session?: string; e?: string }> }) {
@@ -19,6 +19,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const isMilestoneReward = SPECIAL_REWARD_RULES.enabled
     && completedPlays >= SPECIAL_REWARD_RULES.requiredPlays
     && !(await hasClaimedSpecialReward(user.id));
+  const claimed = await hasClaimedReward(user.id);
+  const canReplay = !claimed || Number(user.replay_credits ?? 0) > 0;
 
   return <main className="main reward-screen">
     {e && <p className="err">{e}</p>}
@@ -26,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       session={session.id}
       amount={isMilestoneReward ? 500_000 : Number(session.reward_amount)}
       milestone={isMilestoneReward}
-      canReplay={Number(user.replay_credits ?? 0) > 0}
+      canReplay={canReplay}
     />
   </main>;
 }
