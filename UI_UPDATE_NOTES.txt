@@ -1,0 +1,16 @@
+LUCKYBOX UI UPDATE
+
+- Redesigned the existing Next.js UI for login, play, wallet, payout tracking, and admin.
+- Responsive dark arcade theme with mobile navigation, cards, forms, tables, and status labels.
+- Existing server actions, Supabase RPC calls, Gmail payout notification, session/auth flow, and database schema are retained.
+- No SQL migration is required for this UI-only update.
+
+Install:
+1. Stop the dev server (Ctrl+C).
+2. Back up your current D:\minigame\app folder.
+3. Extract this archive; copy the included app folder contents over D:\minigame\app.
+4. Keep your existing .env.local. Do not replace it with .env.example.
+5. Run: cd D:\minigame\app ; npm install ; npm run dev
+6. Open http://localhost:3000
+
+Note: npm run build was not completed in the packaging environment because npm install timed out. All TypeScript/TSX files passed TypeScript transpile syntax checks.
