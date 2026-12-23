@@ -72,138 +72,207 @@ async function composePhoto(frame: FrameId, sources: string[]) {
 
   if (frame === 'korean') {
     const padding = 28;
-    const header = 82;
-    const footer = 100;
+    const header = 96;
+    const footer = 96;
     canvas.width = photoWidth + padding * 2;
     canvas.height = header + photoHeight + footer + padding;
-    context.fillStyle = '#fff';
+    context.fillStyle = '#f8f7f4';
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.strokeStyle = '#171717';
-    context.lineWidth = 3;
-    context.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+    context.strokeStyle = '#252321';
+    context.lineWidth = 2;
+    context.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+    context.fillStyle = '#252321';
+    context.textAlign = 'left';
+    context.font = '700 10px Arial, sans-serif';
+    context.fillText('SEOUL', padding, 32);
+    context.textAlign = 'right';
+    context.fillText('PHOTO BOOTH · 01', canvas.width - padding, 32);
     context.textAlign = 'center';
     context.fillStyle = '#111';
-    context.font = '700 21px Arial, sans-serif';
-    context.fillText('LITTLE MOMENTS', canvas.width / 2, 42);
+    context.font = '700 24px Georgia, serif';
+    context.fillText('LITTLE MOMENTS', canvas.width / 2, 68);
     context.fillStyle = '#686868';
-    context.font = '11px Arial, sans-serif';
-    context.fillText('PHOTO BOOTH  ·  SEOUL', canvas.width / 2, 62);
+    context.font = '10px Arial, sans-serif';
+    context.fillText('A PORTRAIT TO REMEMBER', canvas.width / 2, 84);
     context.fillStyle = '#ededed';
     context.fillRect(padding, header, photoWidth, photoHeight);
     drawContain(context, image, padding, header, photoWidth, photoHeight);
     context.strokeStyle = '#222';
-    context.lineWidth = 2;
+    context.lineWidth = 1;
     context.strokeRect(padding, header, photoWidth, photoHeight);
 
     context.fillStyle = '#161616';
-    context.font = '700 13px Arial, sans-serif';
-    context.fillText('A DAY TO REMEMBER', canvas.width / 2, canvas.height - 47);
+    context.font = '700 12px Arial, sans-serif';
+    context.fillText('YOUR DAY, YOUR STORY', canvas.width / 2, canvas.height - 50);
     context.fillStyle = '#777';
     context.font = '11px Arial, sans-serif';
-    context.fillText(new Intl.DateTimeFormat('vi-VN').format(new Date()), canvas.width / 2, canvas.height - 27);
+    context.fillText(new Intl.DateTimeFormat('vi-VN').format(new Date()), canvas.width / 2, canvas.height - 29);
   } else if (frame === 'retro') {
-    const side = 56;
-    const top = 100;
-    const bottom = 112;
+    const side = 62;
+    const top = 104;
+    const bottom = 122;
     canvas.width = photoWidth + side * 2;
     canvas.height = photoHeight + top + bottom;
-    context.fillStyle = '#c88a55';
+    const film = context.createLinearGradient(0, 0, canvas.width, canvas.height);
+    film.addColorStop(0, '#e6ad6b');
+    film.addColorStop(0.5, '#bd7044');
+    film.addColorStop(1, '#8d4e39');
+    context.fillStyle = film;
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = '#f1dfbc';
+    context.fillStyle = '#f3e5c9';
     context.fillRect(side, top, photoWidth, photoHeight);
     drawContain(context, image, side, top, photoWidth, photoHeight);
-    context.strokeStyle = '#74492f';
-    context.lineWidth = 3;
-    context.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
-    for (let y = 20; y < canvas.height - 10; y += 34) {
+    context.strokeStyle = '#f8dfb6';
+    context.lineWidth = 2;
+    context.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+    for (let y = 18; y < canvas.height - 10; y += 31) {
       context.fillStyle = '#f4dfbb';
-      context.fillRect(19, y, 22, 15);
-      context.fillRect(canvas.width - 41, y, 22, 15);
+      context.fillRect(20, y, 21, 13);
+      context.fillRect(canvas.width - 41, y, 21, 13);
     }
+    context.fillStyle = '#633f2e';
+    context.font = '700 10px Arial, sans-serif';
+    context.textAlign = 'left';
+    context.fillText('ROLL Nº 08', side, 31);
+    context.textAlign = 'right';
+    context.fillText('ANALOG CLUB', canvas.width - side, 31);
     context.textAlign = 'center';
-    context.fillStyle = '#593a2c';
-    context.font = '700 17px Georgia, serif';
-    context.fillText('ANALOG MEMORIES', canvas.width / 2, 58);
-    context.font = 'italic 17px Georgia, serif';
-    context.fillText('keep this moment', canvas.width / 2, canvas.height - 47);
+    context.fillStyle = '#fff1d5';
+    context.font = '700 21px Georgia, serif';
+    context.fillText('ANALOG MEMORIES', canvas.width / 2, 71);
+    context.fillStyle = '#573625';
+    context.font = 'italic 21px Georgia, serif';
+    context.fillText('take it slow', canvas.width / 2, canvas.height - 52);
+    context.font = '10px Arial, sans-serif';
+    context.fillText(new Intl.DateTimeFormat('vi-VN').format(new Date()), canvas.width / 2, canvas.height - 29);
   } else if (frame === 'magazine') {
-    const side = 36;
-    const top = 158;
-    const bottom = 136;
+    const side = 38;
+    const top = 178;
+    const bottom = 142;
     canvas.width = photoWidth + side * 2;
     canvas.height = photoHeight + top + bottom;
     context.fillStyle = '#101012';
     context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = '#fa725e';
+    context.fillRect(side, 19, 38, 4);
     context.fillStyle = '#f5eddf';
     context.textAlign = 'left';
     context.font = '700 12px Arial, sans-serif';
-    context.fillText('STYLE  /  CULTURE  /  PEOPLE', side, 28);
+    context.fillText('THE EDIT  /  STYLE JOURNAL', side, 45);
     context.fillStyle = '#fff';
-    context.font = `900 ${Math.max(30, Math.round(photoWidth * 0.085))}px Georgia, serif`;
-    context.fillText('THE MOMENT', side, 94);
+    context.font = `900 ${Math.max(37, Math.min(59, Math.round(photoWidth * 0.075)))}px Georgia, serif`;
+    context.fillText('YOUR', side, 101);
+    context.fillText('MOMENT', side, 154);
+    context.fillStyle = '#fa725e';
+    context.beginPath();
+    context.arc(canvas.width - side - 31, 95, 28, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#171416';
+    context.textAlign = 'center';
+    context.font = '700 9px Arial, sans-serif';
+    context.fillText('VOL.', canvas.width - side - 31, 92);
+    context.font = '700 13px Arial, sans-serif';
+    context.fillText('01', canvas.width - side - 31, 108);
     context.fillStyle = '#f5eddf';
-    context.font = '12px Arial, sans-serif';
-    context.fillText('ISSUE NO. 01     •     YOUR COVER STORY', side, 125);
+    context.textAlign = 'left';
+    context.font = '10px Arial, sans-serif';
+    context.fillText('A COVER STORY, MADE BY YOU', side, 171);
     drawContain(context, image, side, top, photoWidth, photoHeight);
     context.fillStyle = '#f5eddf';
-    context.font = '700 18px Georgia, serif';
-    context.fillText('MADE OF MEMORIES', side, canvas.height - 78);
-    context.font = '11px Arial, sans-serif';
-    context.fillText('A portrait worth keeping.', side, canvas.height - 51);
+    context.fillRect(side, canvas.height - 112, 38, 3);
+    context.textAlign = 'left';
+    context.font = '700 16px Georgia, serif';
+    context.fillText('STYLE IS A STATE OF MIND', side, canvas.height - 75);
+    context.font = '10px Arial, sans-serif';
+    context.fillText('PORTRAIT Nº 01  ·  ' + new Intl.DateTimeFormat('vi-VN').format(new Date()), side, canvas.height - 48);
     context.textAlign = 'right';
-    context.fillText(new Intl.DateTimeFormat('vi-VN').format(new Date()), canvas.width - side, canvas.height - 51);
+    context.font = 'italic 12px Georgia, serif';
+    context.fillText('special edition', canvas.width - side, canvas.height - 48);
   } else if (frame === 'y2k') {
-    const side = 38;
-    const top = 106;
-    const bottom = 112;
+    const side = 42;
+    const top = 112;
+    const bottom = 118;
     canvas.width = photoWidth + side * 2;
     canvas.height = photoHeight + top + bottom;
-    const gradient = context.createLinearGradient(0, 0, canvas.width, canvas.height);
-    gradient.addColorStop(0, '#c88cff');
-    gradient.addColorStop(0.48, '#6b8dff');
-    gradient.addColorStop(1, '#62e8eb');
-    context.fillStyle = gradient;
+    const chrome = context.createLinearGradient(0, 0, canvas.width, canvas.height);
+    chrome.addColorStop(0, '#e8c8ff');
+    chrome.addColorStop(0.22, '#8c6dff');
+    chrome.addColorStop(0.52, '#e9f8ff');
+    chrome.addColorStop(0.76, '#6b75e8');
+    chrome.addColorStop(1, '#72eff0');
+    context.fillStyle = chrome;
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = '#f7f4ff';
-    context.fillRect(10, 10, canvas.width - 20, canvas.height - 20);
-    context.fillStyle = '#1a1632';
-    context.fillRect(18, 18, canvas.width - 36, canvas.height - 36);
+    context.strokeStyle = '#fff';
+    context.lineWidth = 3;
+    context.strokeRect(9, 9, canvas.width - 18, canvas.height - 18);
+    context.fillStyle = '#211c43';
+    context.fillRect(20, 20, canvas.width - 40, canvas.height - 40);
+    context.fillStyle = '#f4edff';
+    context.beginPath();
+    context.arc(30, 31, 4, 0, Math.PI * 2);
+    context.arc(canvas.width - 30, canvas.height - 29, 4, 0, Math.PI * 2);
+    context.fill();
     drawContain(context, image, side, top, photoWidth, photoHeight);
+    context.strokeStyle = '#fff';
+    context.lineWidth = 2;
+    context.strokeRect(side - 1, top - 1, photoWidth + 2, photoHeight + 2);
     context.textAlign = 'center';
     context.fillStyle = '#f7f4ff';
-    context.font = '800 20px Arial, sans-serif';
-    context.fillText('✦  FUTURE / FOREVER  ✦', canvas.width / 2, 55);
+    context.font = '800 11px Arial, sans-serif';
+    context.fillText('✦  DIGITAL DREAMS  ✦', canvas.width / 2, 47);
     context.font = '700 24px Arial, sans-serif';
-    context.fillText('DREAM IN COLOR  ·  2000+', canvas.width / 2, canvas.height - 48);
+    context.fillText('DREAM IN COLOR', canvas.width / 2, canvas.height - 57);
+    context.font = '9px Arial, sans-serif';
+    context.fillText('Y2K  ·  ALWAYS ONLINE', canvas.width / 2, canvas.height - 37);
   } else {
     const side = 48;
-    const top = 136;
-    const bottom = 150;
+    const top = 146;
+    const bottom = 162;
     canvas.width = photoWidth + side * 2;
     canvas.height = photoHeight + top + bottom;
-    context.fillStyle = '#ead8b4';
+    const paper = context.createLinearGradient(0, 0, canvas.width, canvas.height);
+    paper.addColorStop(0, '#fbf1d9');
+    paper.addColorStop(1, '#dfc69c');
+    context.fillStyle = paper;
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.strokeStyle = '#92714f';
     context.lineWidth = 3;
     context.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
     context.fillStyle = '#493d32';
     context.textAlign = 'left';
-    context.font = '700 24px Georgia, serif';
-    context.fillText('GREETINGS FROM', side, 43);
-    context.font = 'italic 30px Georgia, serif';
-    context.fillText('Somewhere lovely', side, 82);
-    context.fillStyle = '#f6eddb';
-    context.fillRect(canvas.width - 100, 22, 48, 66);
+    context.font = '700 10px Arial, sans-serif';
+    context.fillText('TRAVEL NOTES  /  Nº 01', side, 31);
+    context.font = '700 23px Georgia, serif';
+    context.fillText('Greetings from', side, 68);
+    context.font = 'italic 28px Georgia, serif';
+    context.fillText('somewhere lovely', side, 105);
+    context.fillStyle = '#f7edda';
+    context.fillRect(canvas.width - 111, 21, 62, 96);
     context.strokeStyle = '#9c644a';
-    context.lineWidth = 2;
-    context.strokeRect(canvas.width - 100, 22, 48, 66);
+    context.lineWidth = 1;
+    context.setLineDash([3, 3]);
+    context.strokeRect(canvas.width - 106, 26, 52, 86);
+    context.setLineDash([]);
+    context.strokeRect(canvas.width - 111, 21, 62, 96);
     context.textAlign = 'center';
     context.fillStyle = '#9c644a';
-    context.font = '700 11px Arial, sans-serif';
-    context.fillText('POST', canvas.width - 76, 58);
+    context.font = '700 9px Arial, sans-serif';
+    context.fillText('POSTCARD', canvas.width - 80, 48);
+    context.font = '700 22px Georgia, serif';
+    context.fillText('✦', canvas.width - 80, 78);
+    context.font = '700 9px Arial, sans-serif';
+    context.fillText('AIR MAIL', canvas.width - 80, 96);
     context.beginPath();
-    context.arc(canvas.width - 76, 42, 9, 0, Math.PI * 2);
+    context.arc(canvas.width - 80, 78, 22, 0, Math.PI * 2);
     context.stroke();
+    context.strokeStyle = '#9c644a';
+    context.lineWidth = 1;
+    for (let offset = 0; offset < 5; offset += 1) {
+      context.beginPath();
+      context.moveTo(canvas.width - 50, 43 + offset * 7);
+      context.lineTo(canvas.width - 22, 43 + offset * 7);
+      context.stroke();
+    }
     context.fillStyle = '#f6eddb';
     context.fillRect(side - 8, top - 8, photoWidth + 16, photoHeight + 16);
     drawContain(context, image, side, top, photoWidth, photoHeight);
@@ -219,8 +288,8 @@ async function composePhoto(frame: FrameId, sources: string[]) {
     context.font = 'italic 21px Georgia, serif';
     context.fillText('wish you were here', side, canvas.height - 24);
     context.textAlign = 'right';
-    context.font = '11px Arial, sans-serif';
-    context.fillText(new Intl.DateTimeFormat('vi-VN').format(new Date()), canvas.width - side, canvas.height - 24);
+    context.font = '10px Arial, sans-serif';
+    context.fillText('LOVE, FROM ' + new Intl.DateTimeFormat('vi-VN').format(new Date()), canvas.width - side, canvas.height - 24);
   }
 
   return encodeJpeg(canvas, 0.82);
@@ -273,18 +342,18 @@ function FrameGallery({
 function LiveFrame({ frame, video }: { frame: FrameId; video: ReactNode }) {
   if (frame === 'none') return <div className="live-frame live-none">{video}</div>;
   if (frame === 'korean') {
-    return <div className="live-frame live-korean"><b>LITTLE MOMENTS</b><small>SEOUL · PHOTO BOOTH</small>{video}<i>MAKE IT A MOMENT</i></div>;
+    return <div className="live-frame live-korean"><b>LITTLE MOMENTS</b><small>SEOUL · PHOTO BOOTH</small>{video}<i>YOUR DAY, YOUR STORY</i></div>;
   }
   if (frame === 'retro') {
     return <div className="live-frame live-retro"><b>ANALOG MEMORIES</b>{video}<i>keep this moment</i></div>;
   }
   if (frame === 'magazine') {
-    return <div className="live-frame live-magazine"><b>THE MOMENT</b><small>STYLE / CULTURE / YOU</small>{video}<i>MADE OF MEMORIES</i></div>;
+    return <div className="live-frame live-magazine"><b>YOUR<br/>MOMENT</b><small>THE EDIT / STYLE JOURNAL</small>{video}<i>STYLE IS A STATE OF MIND</i></div>;
   }
   if (frame === 'y2k') {
-    return <div className="live-frame live-y2k"><b>✦ FUTURE / FOREVER ✦</b>{video}<i>DREAM IN COLOR · 2000+</i></div>;
+    return <div className="live-frame live-y2k"><b>✦ DIGITAL DREAMS ✦</b>{video}<i>DREAM IN COLOR</i></div>;
   }
-  return <div className="live-frame live-postcard"><b>GREETINGS FROM</b><strong>Somewhere lovely</strong><span className="live-stamp">✉</span>{video}<i>wish you were here</i></div>;
+  return <div className="live-frame live-postcard"><b>Greetings from</b><strong>somewhere lovely</strong><span className="live-stamp">✦</span>{video}<i>wish you were here</i></div>;
 }
 
 export default function Camera({ session }: { session: string }) {
@@ -436,40 +505,42 @@ export default function Camera({ session }: { session: string }) {
       .booth-heading h2 { margin: 3px 0; font-size: 20px; letter-spacing: -.5px; }
       .booth-heading p { margin: 0; color: #98a6c5; font-size: 12px; }
       .booth-kicker,.preview-label { color: #53e5e3; font-size: 9px; font-weight: 800; letter-spacing: 1.7px; }
-      .frame-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
-      .frame-option { display: grid; justify-items: start; gap: 3px; min-width: 0; padding: 9px; border: 1px solid rgba(161,179,225,.14); border-radius: 13px; color: #f5f7ff; background: rgba(11,18,35,.7); text-align: left; transition: border-color .18s, background .18s, transform .18s; }
-      .frame-option:hover:not(:disabled) { transform: translateY(-2px); border-color: #53e5e388; }
-      .frame-option.is-selected { border-color: #53e5e3; background: #15273a; box-shadow: 0 0 0 1px #53e5e344; }
+      .frame-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+      .frame-option { display: grid; justify-items: start; gap: 4px; min-width: 0; padding: 10px; border: 1px solid rgba(161,179,225,.18); border-radius: 15px; color: #f5f7ff; background: linear-gradient(155deg,rgba(24,34,59,.92),rgba(11,18,35,.84)); text-align: left; transition: border-color .18s, background .18s, transform .18s, box-shadow .18s; }
+      .frame-option:hover:not(:disabled) { transform: translateY(-2px); border-color: #53e5e388; box-shadow: 0 9px 24px #02061266; }
+      .frame-option.is-selected { border-color: #53e5e3; background: linear-gradient(145deg,#1c3348,#17213b); box-shadow: 0 0 0 1px #53e5e344,0 8px 25px #0003; }
       .frame-option:disabled { cursor: not-allowed; opacity: .6; }
-      .frame-thumb { display: grid; place-items: center; width: 100%; height: 76px; overflow: hidden; border-radius: 8px; }
+      .frame-thumb { display: grid; place-items: center; width: 100%; height: 82px; overflow: hidden; border: 1px solid #ffffff12; border-radius: 10px; box-shadow: inset 0 1px #ffffff12; }
       .frame-name { margin-top: 3px; font-size: 11px; font-weight: 800; line-height: 1.3; }
-      .frame-description { color: #98a6c5; font-size: 9px; line-height: 1.3; }
-      .sample-korean { display: grid; place-items: center; width: 39px; height: 53px; padding: 4px; background: #fff; border: 2px solid #222; box-shadow: 0 2px 8px #0004; }
+      .frame-option.is-selected .frame-name::after { content: '  ✓'; color: #53e5e3; }
+      .frame-description { color: #a6b2cd; font-size: 9px; line-height: 1.3; }
+      .sample-korean { display: grid; place-items: center; width: 43px; height: 58px; padding: 4px; background: #fbfaf7; border: 2px solid #222; box-shadow: 0 4px 12px #0006; }
       .sample-korean i { display: block; width: 100%; height: 100%; background: linear-gradient(145deg,#777,#181818 54%,#c2c2c2); }
       .thumb-korean { background: #24252a; }
-      .sample-retro { display: grid; grid-template-columns: 4px 1fr 4px; align-items: center; gap: 4px; width: 46px; height: 61px; padding: 7px 3px; background: #c77f48; border: 2px solid #f2d8aa; box-shadow: 0 2px 8px #0004; }
+      .sample-retro { display: grid; grid-template-columns: 5px 1fr 5px; align-items: center; gap: 4px; width: 50px; height: 66px; padding: 6px 4px; background: linear-gradient(140deg,#e6ad6b,#bd7044 55%,#8d4e39); border: 2px solid #f2d8aa; box-shadow: 0 4px 12px #0006; }
       .sample-retro i { height: 100%; background: repeating-linear-gradient(to bottom,#f1dfbc 0 4px,transparent 4px 9px); }
-      .sample-retro b { height: 100%; background: linear-gradient(145deg,#d8ad78 15%,#7e4f3d 55%,#2b2526); }
+      .sample-retro b { height: 100%; border: 1px solid #f4dfbb; background: linear-gradient(145deg,#d8ad78 15%,#7e4f3d 55%,#2b2526); }
       .thumb-retro { background: #583c31; }
-      .sample-magazine { position: relative; display: grid; align-content: space-between; width: 49px; height: 62px; padding: 6px 4px; color: #fff; background: #151518; text-align: left; box-shadow: 0 2px 8px #0005; }
+      .sample-magazine { position: relative; display: grid; align-content: space-between; width: 52px; height: 66px; padding: 6px 5px; color: #fff; background: #151518; text-align: left; box-shadow: 0 4px 12px #0006; }
+      .sample-magazine:before { position: absolute; top: 3px; left: 5px; width: 10px; height: 2px; background: #fa725e; content: ''; }
       .sample-magazine b { font: 900 10px/ .92 Georgia,serif; }
       .sample-magazine i { height: 23px; background: linear-gradient(145deg,#e8c29e,#754d47 55%,#292638); }
       .thumb-magazine { background: #33343d; }
-      .sample-y2k { position: relative; display: grid; align-content: space-between; width: 50px; height: 63px; padding: 6px; border: 3px solid #dbcdff; color: white; background: linear-gradient(145deg,#ba71fc,#4d6af3 55%,#49dce9); box-shadow: 0 2px 8px #0005; }
+      .sample-y2k { position: relative; display: grid; align-content: space-between; width: 54px; height: 66px; padding: 6px; border: 3px solid #dbcdff; color: white; background: linear-gradient(145deg,#e8c8ff,#8c6dff 30%,#e9f8ff 55%,#6b75e8 78%,#72eff0); box-shadow: 0 4px 12px #0006; }
       .sample-y2k i { height: 28px; border: 2px solid #f2edff; background: linear-gradient(145deg,#c5b5eb,#6257a1); }
       .sample-y2k b { position: absolute; right: 5px; top: 9px; font-size: 9px; }
       .sample-y2k strong { font: 800 7px Arial,sans-serif; }
       .thumb-y2k { background: #332659; }
-      .sample-postcard { position: relative; display: grid; align-content: space-between; width: 60px; height: 48px; padding: 5px; border: 2px solid #b29570; color: #493d32; background: #ead8b4; text-align: left; }
+      .sample-postcard { position: relative; display: grid; align-content: space-between; width: 62px; height: 51px; padding: 5px; border: 2px solid #b29570; color: #493d32; background: linear-gradient(140deg,#fbf1d9,#dfc69c); text-align: left; box-shadow: 0 4px 12px #0005; }
       .sample-postcard b { font: 700 6px Georgia,serif; }
-      .sample-postcard i { height: 20px; background: linear-gradient(145deg,#86a9a3,#e2a877 60%,#49636f); }
-      .sample-postcard strong { position: absolute; top: 4px; right: 4px; font-size: 8px; }
+      .sample-postcard i { height: 20px; border: 1px solid #fff; background: linear-gradient(145deg,#86a9a3,#e2a877 60%,#49636f); }
+      .sample-postcard strong { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 13px; height: 16px; border: 1px dashed #9c644a; background: #f7edda; color: #9c644a; font-size: 8px; }
       .thumb-postcard { background: #524739; }
       .sample-none { display: grid; place-items: center; width: 100%; height: 100%; background: linear-gradient(145deg,#151f36,#0a1020); }
       .sample-none i { width: 44px; height: 58px; background: linear-gradient(145deg,#8b9eb2,#536d72 50%,#e5b18a); box-shadow: 0 3px 9px #0005; }
       .thumb-none { background: #0b1223; }
-      .selected-frame-preview { display: flex; align-items: center; gap: 13px; margin: 16px 0; padding: 11px; border: 1px solid rgba(161,179,225,.14); border-radius: 14px; background: rgba(11,18,35,.62); }
-      .frame-sample-large { display: grid; place-items: center; flex: 0 0 68px; width: 68px; height: 76px; overflow: hidden; border: 1px solid rgba(161,179,225,.14); border-radius: 8px; }
+      .selected-frame-preview { display: flex; align-items: center; gap: 15px; margin: 17px 0; padding: 13px; border: 1px solid rgba(161,179,225,.18); border-radius: 15px; background: linear-gradient(120deg,rgba(20,31,54,.9),rgba(11,18,35,.72)); box-shadow: 0 8px 25px #0002; }
+      .frame-sample-large { display: grid; place-items: center; flex: 0 0 78px; width: 78px; height: 86px; overflow: hidden; border: 1px solid rgba(161,179,225,.2); border-radius: 10px; background: linear-gradient(145deg,#202b46,#10182a); }
       .selected-frame-preview strong { display: block; margin: 1px 0; font-size: 13px; }
       .selected-frame-preview p { margin: 0; color: #98a6c5; font-size: 10px; line-height: 1.45; }
       .booth-open { margin-top: 3px; }
@@ -477,29 +548,29 @@ export default function Camera({ session }: { session: string }) {
       .live-frame { position: relative; width: min(100%,440px); margin: 0 auto; }
       .booth-video { display: block; width: 100%; max-width: none; height: auto; margin: 0; border: 0; border-radius: 0; background: #080d18; }
       .live-none { overflow: hidden; border: 1px solid rgba(161,179,225,.2); border-radius: 14px; }
-      .live-retro { padding: 12px 29px 10px; color: #593a2c; background: #c88a55; border: 3px solid #f1dfbc; box-shadow: inset 0 0 0 2px #74492f; text-align: center; }
+      .live-retro { padding: 15px 29px 12px; color: #593a2c; background: linear-gradient(140deg,#e6ad6b,#bd7044 55%,#8d4e39); border: 4px solid #f1dfbc; box-shadow: inset 0 0 0 2px #74492f,0 9px 25px #0004; text-align: center; }
       .live-retro:before,.live-retro:after { position: absolute; top: 0; bottom: 0; width: 17px; content: ''; background: repeating-linear-gradient(to bottom,#f4dfbb 0 10px,transparent 10px 22px); }
       .live-retro:before { left: 4px; } .live-retro:after { right: 4px; }
       .live-retro b,.live-retro i,.live-magazine b,.live-magazine i,.live-y2k b,.live-y2k i,.live-postcard b,.live-postcard strong,.live-postcard i { display: block; }
-      .live-retro b { padding-bottom: 8px; font: 700 12px Georgia,serif; letter-spacing: 1px; }
-      .live-retro i { padding-top: 8px; font: italic 13px Georgia,serif; }
-      .live-magazine { padding: 12px; color: #f5eddf; background: #101012; }
-      .live-magazine b { font: 900 23px Georgia,serif; }
-      .live-magazine small { display: block; padding: 3px 0 9px; font-size: 8px; letter-spacing: 1px; }
-      .live-magazine i { padding-top: 8px; font: 700 10px Arial,sans-serif; letter-spacing: 1px; }
-      .live-y2k { padding: 11px; border: 4px solid #b99dff; color: #fff; background: linear-gradient(135deg,#b876f7,#4f65e8 55%,#52dfe3); text-align: center; }
-      .live-y2k b { padding: 1px 0 8px; font-size: 12px; }
-      .live-y2k i { padding-top: 9px; font: 700 11px Arial,sans-serif; }
-      .live-postcard { padding: 12px 13px; border: 2px solid #a88a63; color: #493d32; background: #ead8b4; }
+      .live-retro b { padding-bottom: 8px; color: #fff1d5; font: 700 16px Georgia,serif; letter-spacing: 1px; }
+      .live-retro i { padding-top: 8px; color: #573625; font: italic 16px Georgia,serif; }
+      .live-magazine { padding: 16px; border: 1px solid #f5eddf55; color: #f5eddf; background: linear-gradient(145deg,#19171a,#101012); box-shadow: 0 9px 25px #0004; }
+      .live-magazine b { font: 900 29px/.98 Georgia,serif; letter-spacing: -.5px; }
+      .live-magazine small { display: block; padding: 6px 0 11px; font-size: 9px; letter-spacing: 1.2px; }
+      .live-magazine i { padding-top: 9px; color: #fa725e; font: 700 11px Arial,sans-serif; letter-spacing: 1px; }
+      .live-y2k { padding: 15px; border: 5px solid transparent; color: #fff; background: linear-gradient(#211c43,#211c43) padding-box,linear-gradient(135deg,#e8c8ff,#8c6dff 30%,#e9f8ff 55%,#6b75e8 78%,#72eff0) border-box; box-shadow: 0 9px 25px #0004; text-align: center; }
+      .live-y2k b { padding: 1px 0 10px; font-size: 13px; letter-spacing: 1px; }
+      .live-y2k i { padding-top: 10px; font: 700 12px Arial,sans-serif; letter-spacing: 1px; }
+      .live-postcard { padding: 14px; border: 3px double #a88a63; color: #493d32; background: linear-gradient(140deg,#fbf1d9,#dfc69c); box-shadow: 0 9px 25px #0003; }
       .live-postcard b { font: 700 12px Georgia,serif; }
       .live-postcard strong { font: italic 17px Georgia,serif; }
       .live-postcard .live-stamp { position: absolute; z-index: 1; top: 9px; right: 12px; display: grid; place-items: center; width: 34px; height: 42px; border: 1px solid #9c644a; background: #f6eddb; color: #9c644a; }
       .live-postcard i { padding-top: 8px; font: italic 13px Georgia,serif; }
-      .live-korean { width: min(100%,440px); padding: 12px; border: 2px solid #181818; color: #151515; background: #fff; box-shadow: 0 10px 30px #0004; text-align: center; }
+      .live-korean { width: min(100%,440px); padding: 16px; border: 1px solid #fff; outline: 1px solid #252321; color: #151515; background: #f8f7f4; box-shadow: 0 10px 30px #0004; text-align: center; }
       .live-korean b,.live-korean i { display: block; }
-      .live-korean b { font: 700 14px Arial,sans-serif; letter-spacing: 1px; }
-      .live-korean small { display: block; padding: 2px 0 9px; color: #666; font: 9px Arial,sans-serif; letter-spacing: 1.3px; }
-      .live-korean i { padding-top: 8px; font: 700 10px Arial,sans-serif; letter-spacing: 1px; }
+      .live-korean b { font: 700 17px Georgia,serif; letter-spacing: 1px; }
+      .live-korean small { display: block; padding: 4px 0 10px; color: #666; font: 9px Arial,sans-serif; letter-spacing: 1.3px; }
+      .live-korean i { padding-top: 9px; font: 700 10px Arial,sans-serif; letter-spacing: 1.4px; }
       .capture-progress { margin: 10px 0 0; color: #aeb9d5; font-size: 11px; text-align: center; }
       .booth-actions { justify-content: center; }
       .final-preview { width: min(100%,440px); margin: 18px auto 0; }
