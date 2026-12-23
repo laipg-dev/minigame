@@ -479,6 +479,10 @@ export default function Camera({ session }: { session: string }) {
       <div className="capture-progress" aria-live="polite">
         {selectedFrame.name}
       </div>
+      <div className="pose-note" role="note">
+        <span className="pose-note-icon" aria-hidden="true">✨</span>
+        <p><strong>Sẵn sàng chưa?</strong> Tạo dáng thật xinh để lưu lại khoảnh khắc đáng yêu này nhé!</p>
+      </div>
       <div className="actions booth-actions">
         <button className="btn pink" type="button" onClick={shoot} disabled={composing}>
           {composing ? 'ĐANG GHÉP ẢNH…' : 'CHỤP ẢNH'}
@@ -572,6 +576,10 @@ export default function Camera({ session }: { session: string }) {
       .live-korean small { display: block; padding: 4px 0 10px; color: #666; font: 9px Arial,sans-serif; letter-spacing: 1.3px; }
       .live-korean i { padding-top: 9px; font: 700 10px Arial,sans-serif; letter-spacing: 1.4px; }
       .capture-progress { margin: 10px 0 0; color: #aeb9d5; font-size: 11px; text-align: center; }
+      .pose-note { display: flex; align-items: center; gap: 10px; width: min(100%,440px); margin: 12px auto 0; padding: 10px 13px; border: 1px solid #ff78b744; border-radius: 14px; color: #f5ddec; background: linear-gradient(110deg,#40233d99,#28254b99); }
+      .pose-note-icon { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 11px; background: #ff78b71a; font-size: 18px; }
+      .pose-note p { margin: 0; font-size: 11px; line-height: 1.5; }
+      .pose-note strong { color: #ffb5d7; }
       .booth-actions { justify-content: center; }
       .final-preview { width: min(100%,440px); margin: 18px auto 0; }
       .final-preview img { max-height: 72vh; object-fit: contain; }
@@ -582,6 +590,7 @@ export default function Camera({ session }: { session: string }) {
         .frame-thumb { height: 69px; }
         .live-frame { width: 100%; }
         .final-preview img { max-height: 65vh; }
+        .pose-note { padding: 9px 11px; }
       }
     `}</style>
   </div>;
